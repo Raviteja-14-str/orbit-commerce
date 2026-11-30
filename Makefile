@@ -22,7 +22,7 @@ check-java:
 check-rust:
 	cargo test --manifest-path payments-gateway/Cargo.toml --quiet
 
-.PHONY: live live-down break-nex32 break-nex28 break-nex30 heal
+.PHONY: live live-down break-nex32 break-nex28 break-nex30 heal arm-refund
 
 COMPOSE := docker compose -f live/docker-compose.yml
 
@@ -43,6 +43,9 @@ break-nex30:
 
 heal:
 	curl -sf -X POST http://127.0.0.1:4400/control/heal
+
+arm-refund:
+	node --experimental-strip-types live/refund/arm-cli.ts
 
 check-c:
 	mkdir -p build

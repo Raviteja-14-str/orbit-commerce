@@ -7,6 +7,7 @@ import { fetchFaults, type FaultState } from "../lib/faults.ts";
 import { ansibleRecap, fleetBuildInfo, MISSED_ROUTER, ORDER_ROUTERS } from "../lib/fleet.ts";
 import { listen, readBody, sendJson } from "../lib/http.ts";
 import { allocateOrderId, insertOrder, listOrders, markOrderRunStarted, type LedgerItem } from "../lib/ledger.ts";
+import { armRefundLedger } from "../lib/refund-arm.ts";
 import { attemptOrderId } from "../lib/order-ids.ts";
 import { emitBuildInfo, emitDeploy, emitLog, emitMetric } from "../lib/telemetry.ts";
 
@@ -71,6 +72,12 @@ async function bootLedger(): Promise<void> {
   for (;;) {
     try {
       await markOrderRunStarted();
+      try {
+        await armRefundLedger();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error(`orbit orders: refund scenario was not armed (${message})`);
+      }
       return;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

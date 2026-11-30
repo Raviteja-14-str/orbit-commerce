@@ -141,6 +141,7 @@ make heal
 | `break-nex28` | The risk feature file goes to 412 columns, over the preallocated limit of 200. Authorizations return HTTP 500 and the panic / `trace=risk.score -> panic` lines. The failing phase lasts 2.5 minutes, then 2.5 minutes healthy, repeating. Turning the fault on starts in the failing phase immediately. |
 | `break-nex30` | Checkout treats `inventory.svc.orbit.internal` as a DNS miss and returns Out of stock with the `no such host` log line. |
 | `heal` | All three faults off. New checkouts are single submissions and payments succeed. Older log lines stay in the tape. `GET /metrics?since=<heal time>` is the clean window. |
+| `arm-refund` | Puts the 20 Nov 2026 agency refund rows back into Postgres and the matching logs into OpenSearch. The order service does the Postgres half on startup, and observability does the log half when `ORBIT_OPENSEARCH_URL` is set. |
 
 The same toggles are `POST http://127.0.0.1:4400/control/faults` with `{"id":"NEX-32","active":true}` and `POST http://127.0.0.1:4400/control/heal`.
 
