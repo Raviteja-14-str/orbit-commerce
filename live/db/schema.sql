@@ -52,3 +52,39 @@ CREATE TABLE IF NOT EXISTS service_runs (
     service text PRIMARY KEY,
     started_at timestamptz NOT NULL
 );
+
+-- Agency refund sync. crm-sync writes a CRM row only after it is on the current build.
+CREATE TABLE IF NOT EXISTS refunds (
+    refund_id text PRIMARY KEY,
+    order_id text NOT NULL,
+    payment_id text,
+    status text NOT NULL,
+    amount_cents bigint NOT NULL,
+    approved_at timestamptz NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS integration_messages (
+    message_id text PRIMARY KEY,
+    order_id text NOT NULL,
+    refund_id text NOT NULL,
+    topic text NOT NULL,
+    status text NOT NULL,
+    host text,
+    service_version text,
+    acked_before_write boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS crm_refunds (
+    refund_id text PRIMARY KEY,
+    order_id text NOT NULL,
+    account_id text,
+    host text,
+    service_version text,
+    written_at timestamptz
+);
+
+CREATE INDEX IF NOT EXISTS refunds_order_idx ON refunds (order_id);
+CREATE INDEX IF NOT EXISTS integration_messages_created_idx ON integration_messages (created_at DESC);
+CREATE INDEX IF NOT EXISTS integration_messages_order_idx ON integration_messages (order_id);
+CREATE INDEX IF NOT EXISTS crm_refunds_order_idx ON crm_refunds (order_id);

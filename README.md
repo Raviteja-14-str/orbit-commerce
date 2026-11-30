@@ -49,7 +49,7 @@ Each service is a top-level directory. Versions live in that directory's `VERSIO
 
 ## Live demo
 
-`make live` starts a local slice on `127.0.0.1` ports 4400–4414. The storefront is http://127.0.0.1:4401 and the observability API is http://127.0.0.1:4400. `make break-nex32`, `make break-nex28`, and `make heal` inject faults. See `live/README.md` and the response contract in `live/API.md`.
+`make live` starts a local slice on `127.0.0.1` ports 4400–4414. The storefront is http://127.0.0.1:4401 and the observability API is http://127.0.0.1:4400. `make break-nex32`, `make break-nex28`, and `make heal` inject faults. `make arm-refund` reloads the agency refund that never reaches the CRM. The same reload runs when the order service and observability process start. See `live/README.md` and the response contract in `live/API.md`.
 
 ## Synthetic banner
 

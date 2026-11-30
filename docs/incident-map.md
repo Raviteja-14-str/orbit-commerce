@@ -18,6 +18,14 @@ Dates below are the author dates of the commits.
 | NEX-34 | The POS app boots only when the OS session is ready, then emits `app_started`. It has no kernel driver, no early-boot path, and no third-party agent updater. Nothing in this repo reboots a kiosk or writes a bugcheck. | `pos-kiosk` | `pos-kiosk/src/app.ts` `boot`, `heartbeat`, `receiptLine` | POS app version in `pos-kiosk/VERSION` (2.14.0) | Last POS commit `deb9cc4` (2026-10-20, receipt layout). No later POS commit. |
 | NEX-35 | `runMaintenance` (`TEN-CLEAN-2026-11`, actor `svc-maint-batch`) deletes each id it is given via `DELETE /v2/entities/:id`. That route hard-deletes. The job does not check that an id is a loyalty add-on. Ids come from runtime env `TEN_CLEAN_INPUT_URI`. `restoreEntity` requires a backup object the caller already has. Storefront 404 body is `Store not found`. Admin login error is `tenant does not exist`. | `tenant-admin`, `storefront-web`, `auth-sso` | `tenant-admin/src/maintenance.ts` `runMaintenance`, `JOB_NAME`, `ACTOR`; `tenant-admin/src/registry.ts` `deleteEntity`, `restoreEntity`; `storefront-web/src/resolve-tenant.ts` `resolveStorefront`; `auth-sso/src/login.ts` `login` | `TEN_CLEAN_INPUT_URI` (not set in git), job `TEN-CLEAN-2026-11` | `c91783f` (tenant-admin 3.7.1). |
 
+## Refund sync (ServiceNow)
+
+This is not a NEX ticket. An agency refund is approved in payments, published by `order-events-router`, and should be written by `crm-sync` before the queue message is acked. `crm-sync` 2.9.0 does that when `ENABLE_CRM_REFUND_ACK` is on. 2.8.1 still acks first, then drops a CRM timeout. Deploy `dpl-crm-44102` reports SUCCESS with `unreachable=1`, so `crm-sync-03` stays on 2.8.1. The rows and log lines are re-applied when the live order service and observability process start.
+
+| What the code does | Services | Files and symbols | Config keys |
+| --- | --- | --- | --- |
+| `acknowledge` returns `ack-then-write` only for 2.8.1 with the flag on. 2.9.0 returns `write-then-ack`. | `payments`, `order-events-router`, `crm-sync` | `crm-sync/src/ack.ts` `acknowledge` | `ENABLE_CRM_REFUND_ACK` |
+
 ## Not in this repository on purpose
 
 - The TEN-CLEAN input id list and the job run log for NEX-35. The maintenance function takes the ids as an argument. No backup snapshots are stored.

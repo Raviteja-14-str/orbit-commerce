@@ -4,6 +4,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { emptyFaults, featureCount, nex28Phase, type FaultState, type FaultSlice } from "../lib/faults.ts";
 import { ansibleRecap, fleetBuildInfo, type HostBuild } from "../lib/fleet.ts";
 import { readBody, sendJson } from "../lib/http.ts";
+import { armRefundLogsWithRetry } from "../lib/refund-arm.ts";
 import { enqueueLog, ensureIndexTemplate, shipStats, type ShipLog } from "./ship-logs.ts";
 
 const publicPort = Number(process.env.PORT ?? 4400);
@@ -351,3 +352,4 @@ function serve(port: number, handler: (req: IncomingMessage, res: ServerResponse
 serve(publicPort, handlePublic);
 serve(ingestPort, handleIngest);
 void ensureIndexTemplate().catch(() => undefined);
+void armRefundLogsWithRetry();

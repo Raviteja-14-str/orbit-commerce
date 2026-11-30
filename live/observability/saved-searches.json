@@ -41,6 +41,17 @@
           }
         }
       }
+    },
+    {
+      "id": "refund-sync-early-ack",
+      "title": "Refund sync acked before the CRM write",
+      "query": {
+        "query": {
+          "bool": {
+            "filter": [{ "term": { "scenario": "refund-sync" } }]
+          }
+        }
+      }
     }
   ]
 }
